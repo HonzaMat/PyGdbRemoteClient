@@ -169,7 +169,7 @@ def test_recv_packet_no_timeout(dut):
 
     with mock.patch("time.time") as time_mock:
         time_mock.side_effect = [1000.0, 1001.0, 1002.0, 1003.0]
-        dut.recv_packet() == b"$abc#26"
+        assert dut.recv_packet() == b"$abc#26"
 
 
 def test_recv_packet_timeout_reached(dut):

@@ -1,7 +1,7 @@
 # Simple GDB Remote client library for Python
 
-![Code Quality Workflow](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/code_quality.yml/badge.svg)
-&nbsp; ![Unit Tests Workflow](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/unit_tests.yml/badge.svg)
+[![Check code quality](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/code_quality.yml/badge.svg?branch=main)](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/code_quality.yml)
+[![Unit tests](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/unit_tests.yml/badge.svg?branch=main)](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/unit_tests.yml)
 
 ## What is GDB Remote Protocol?
 
@@ -14,7 +14,7 @@ Remote debugging (and thus GDB Remote Protocol) come to play in cases when the t
 
 ## What is PyGdbRemoteClient?
 
-`PyGdbRemoteClient` is a Python library that allows programs to talk to the remote stubs (in the same manner as GDB does that). 
+`PyGdbRemoteClient` is a Python library that allows programs to talk to the remote stubs (in the same manner as GDB does that).
 
 The library was developed for for testing of [OpenOCD](https://www.openocd.org/), which is also a remote stub from the GDB point of view. However, it may be useful also in other cases when a Python program needs to communicate with a GDB stub.
 
@@ -25,14 +25,14 @@ The library was developed for for testing of [OpenOCD](https://www.openocd.org/)
 from gdb_remote_client import GdbRemoteClient
 
 # Connect to stub running on localhost, TCP port 3333
-cli = GdbRemoteClient("localhost", 3333) 
+cli = GdbRemoteClient("localhost", 3333)
 cli.connect()
 
 # Example how to interact with the stub:
 
 # cli.cmd("...") sends a command and returns the response
 resp = cli.cmd("qSupported")
-print("The remote stub supports these features: " + resp)  
+print("The remote stub supports these features: " + resp)
 
 resp = cli.cmd("g")
 print("Values of general-purpose registers: " + resp)
@@ -48,13 +48,13 @@ if resp != "OK":
 cli.set_no_ack_mode(True)  # no ACKs from now on
 
 # Some commands don't produce the response immediately but only after
-# the target halts (e.g. the vCont command). For such commands, 
+# the target halts (e.g. the vCont command). For such commands,
 # the cli.cmd_no_reply() method must be used.
-cli.cmd_no_reply("vCont;c")  
+cli.cmd_no_reply("vCont;c")
 time.sleep(2.0)
 cli.ctrl_c()  # Interrupt the running process
 
-# When the target halts, the stop reply from the stub can be fetched 
+# When the target halts, the stop reply from the stub can be fetched
 # by cli.get_stop_reply(). This method returns both the stop reply
 # and the text, printed to the console during the program run.
 stop_reply, console_text = cli.get_stop_reply()

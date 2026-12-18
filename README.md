@@ -7,22 +7,23 @@
 
 [GDB Remote Protocol](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Protocol.html) is a protocol used by GDB or other debuggers  for so called *remote debugging*: for debugging of processes that run on a system different from where the debugger itself runs.
 
-The debugger communicates using the GDB Remote Protocol with so called *stub*, which is a small program on the target system - an "agent" that controls the debugged process.
+The debugger communicates using the GDB Remote Protocol with so-called *stub*, which is a small program on the target system - an "agent" that controls the debugged process.
 
-Remote debugging - and threfore the GDB Remote Protocol - come to play also in cases when the target system cannot host the whole debugger, such in resource-limited embedded systems.
+Remote debugging - and threfore the GDB Remote Protocol - is also used in cases when the target system cannot host the whole debugger, such in resource-limited embedded systems.
 
 
 ## What is PyGdbRemoteClient?
 
 `PyGdbRemoteClient` is a small Python library that allows Python programs to communicate with GDB stubs.
 
-The library was developed for testing of [OpenOCD](https://www.openocd.org/), which also acts as a GDB stub. However, it may be useful also in other scenarios where a Python program needs to communicate with a GDB stub.
+The library was initially developed for testing [OpenOCD](https://www.openocd.org/). However, it may be useful also in other scenarios where a Python program needs to communicate with a GDB stub.
 
 
 ## Usage example
 
 ```py
 import time
+
 from gdb_remote_client import GdbRemoteClient
 
 # Connect to stub running on localhost, TCP port 3333:
@@ -41,12 +42,11 @@ resp = cli.cmd("vMustReplyEmpty")
 if resp != "":
     raise RuntimeError("Unexpected reply to command vMustReplyEmpty")
 
-# Request no-ACK mode on the GDB stub and then disable local ACK handling:
+# Request No-ACK mode on the GDB stub and then disable local ACK handling:
 resp = cli.cmd("QStartNoAckMode")
 if resp != "OK":
-    raise RuntimeError("The stub refused to enter the no-ack mode")
-# No ACKs from now on:
-cli.set_no_ack_mode(True)
+    raise RuntimeError("The stub refused to enter the No-ACK mode")
+cli.set_no_ack_mode(True)  # Local ACKs disabled from now on.
 
 # Some commands don't produce the response immediately but only after
 # the target halts (e.g. the vCont command). For such commands,
@@ -77,6 +77,9 @@ cli.disconnect()
 
 ## References
 
-- GDB Remote Protocol description in GDB manual: https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Protocol.html
-- Remote debugging in GDB manual: https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Debugging.html#Remote-Debugging
-- Using OpenOCD as a stub for GDB: https://openocd.org/doc-release/html/GDB-and-OpenOCD.html#GDB-and-OpenOCD
+- GDB Remote Protocol description in GDB manual:
+  - https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Protocol.html
+- Remote debugging in GDB manual:
+  - https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Debugging.html#Remote-Debugging
+- Using OpenOCD as a stub for GDB:
+  - https://openocd.org/doc-release/html/GDB-and-OpenOCD.html#GDB-and-OpenOCD

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Jan Matyas <info@janmatyas.net>
+
+# SPDX-License-Identifier: MIT
+
+name: Check compliance with REUSE spec
+on: push
+jobs:
+  reuse_compliance_check:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository code
+        uses: actions/checkout@v6
+      - name: Install the reuse linter tool
+        run: |
+          python3 -m pip install --user reuse>=6.3.0,<7.0.0
+      - name: Perform the check
+        run: |
+          reuse lint

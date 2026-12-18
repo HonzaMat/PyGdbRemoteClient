@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2024 Jan Matyas <info@janmatyas.net>
+#
+# SPDX-License-Identifier: MIT
+
 from typing import List
 from unittest import mock
 

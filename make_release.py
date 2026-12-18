@@ -1,5 +1,9 @@
 #!/bin/env python3
 
+# SPDX-FileCopyrightText: 2024 Jan Matyas <info@janmatyas.net>
+#
+# SPDX-License-Identifier: MIT
+
 """
 Helper script to make a release
 

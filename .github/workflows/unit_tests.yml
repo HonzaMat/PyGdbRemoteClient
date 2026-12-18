@@ -29,7 +29,7 @@ jobs:
           python3 -m pip install --user tox
       - name: Run unit testing (on multiple python versions, using tox)
         run: |
-          python3 -m tox
+          python3 -m tox --skip-missing-interpreters=false
 
   Run_unit_tests_windows_2025:
     runs-on: windows-2025

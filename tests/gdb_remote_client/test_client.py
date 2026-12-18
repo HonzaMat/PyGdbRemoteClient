@@ -34,19 +34,19 @@ def _mock_incoming_packet_data(dut: GdbRemoteClient, pkt_data: List[bytes]):
 
 def test_cmd(dut):
     _mock_incoming_packet_data(dut, [b"OK"])
-    dut.cmd("qSomething") == "OK"
+    assert dut.cmd("qSomething") == "OK"
     _assert_packet_sent(dut, b"qSomething")
 
 
 def test_cmd_empty_reply(dut):
     _mock_incoming_packet_data(dut, [b""])
-    dut.cmd("vMustReplyEmpty") == ""
+    assert dut.cmd("vMustReplyEmpty") == ""
     _assert_packet_sent(dut, b"vMustReplyEmpty")
 
 
 def test_cmd_bin_input(dut):
     _mock_incoming_packet_data(dut, [b"OK"])
-    dut.cmd(b"qSomethingBinary\x10\xff") == "OK"
+    assert dut.cmd(b"qSomethingBinary\x10\xff") == "OK"
     _assert_packet_sent(dut, b"qSomethingBinary\x10\xff")
 
 
@@ -60,7 +60,7 @@ def test_cmd_bin_output_unexpected(dut):
 
 def test_cmd_bin_reply(dut):
     _mock_incoming_packet_data(dut, [b"binaryOut\xe0\xf0"])
-    dut.cmd_bin_reply(b"qSomething") == b"binaryOut\xe0\xf0"
+    assert dut.cmd_bin_reply(b"qSomething") == b"binaryOut\xe0\xf0"
     _assert_packet_sent(dut, b"qSomething")
 
 
@@ -70,7 +70,7 @@ def test_cmd_no_reply(dut):
     _assert_no_recv_attempted(dut)
 
 
-def test_cmd_no_reply(dut):
+def test_ctrl_c(dut):
     dut.ctrl_c()
     dut._client_base.send_ctrl_c.assert_called_once()
 

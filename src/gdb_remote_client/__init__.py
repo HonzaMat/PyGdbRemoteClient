@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2024 Jan Matyas <info@janmatyas.net>
+#
 # SPDX-License-Identifier: MIT
 
 from .client import GdbRemoteClient  # noqa: F401

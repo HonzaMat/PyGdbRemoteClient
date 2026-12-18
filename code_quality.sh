@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# SPDX-FileCopyrightText: 2024 Jan Matyas <info@janmatyas.net>
+#
+# SPDX-License-Identifier: MIT
+
 PY=python3
 MAKE_CHANGES=0
 

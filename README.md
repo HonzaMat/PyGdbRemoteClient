@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2024 Jan Matyas <info@janmatyas.net>
+
+SPDX-License-Identifier: MIT
+-->
+
 # GDB Remote Client Library for Python
 
 [![Check code quality](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/code_quality.yml/badge.svg?branch=main)](https://github.com/HonzaMat/PyGdbRemoteClient/actions/workflows/code_quality.yml)

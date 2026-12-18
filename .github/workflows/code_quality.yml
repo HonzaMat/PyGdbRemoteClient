@@ -1,5 +1,8 @@
 name: Check code quality
-on: [push]
+on:
+  push:
+  schedule:
+    - cron: '17 3 * * *'
 jobs:
   Check_code_quality:
     runs-on: ubuntu-22.04

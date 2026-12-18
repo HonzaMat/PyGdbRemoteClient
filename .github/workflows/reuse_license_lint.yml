@@ -12,7 +12,7 @@ jobs:
         uses: actions/checkout@v6
       - name: Install the reuse linter tool
         run: |
-          python3 -m pip install --user reuse>=6.3.0,<7.0.0
+          python3 -m pip install --user "reuse>=6.3.0,<7.0.0"
       - name: Perform the check
         run: |
           reuse lint

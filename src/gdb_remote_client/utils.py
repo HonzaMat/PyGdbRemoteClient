@@ -55,7 +55,7 @@ def _needs_escape(c: bytes) -> bool:
 
 def _escape_byte(c: bytes) -> bytes:
     assert len(c) == 1
-    return chr(c[0] ^ 0x20).encode("ascii")
+    return bytes([c[0] ^ 0x20])
 
 
 def _unescape_byte(c: bytes) -> bytes:

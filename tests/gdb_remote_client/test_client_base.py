@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
+import socket
 from unittest import mock
 
 import pytest
@@ -11,7 +12,7 @@ from gdb_remote_client import GdbRemoteClientBase, ProtocolError, RecvTimeoutErr
 
 @pytest.fixture(autouse=True)
 def socket_mock():
-    with mock.patch("socket.socket") as m:
+    with mock.patch("socket.create_connection") as m:
         yield m
 
 
@@ -43,15 +44,19 @@ def _assert_nothing_sent(dut):
     dut._socket.sendall.assert_not_called()
 
 
-def test_connect_disconnect(dut_unconnected):
+@pytest.mark.parametrize("host", ["localhost", "::1"])
+def test_connect_disconnect(host, socket_mock):
+    dut_unconnected = GdbRemoteClientBase(host, 3333)
     dut_unconnected.connect()
-    dut_unconnected._socket.connect.assert_called_with(("localhost", 3333))
-    dut_unconnected._socket.connect.assert_called_once()
+    socket_mock.assert_called_once_with((host, 3333))
+    dut_unconnected._socket.setsockopt.assert_called_once_with(
+        socket.IPPROTO_TCP, socket.TCP_NODELAY, 1
+    )
 
     with pytest.raises(RuntimeError) as e:
         dut_unconnected.connect()
     assert "Already connected" in str(e.value)
-    dut_unconnected._socket.connect.assert_called_once()
+    socket_mock.assert_called_once()
 
     socket_backup = dut_unconnected._socket
     dut_unconnected.disconnect()
@@ -62,6 +67,33 @@ def test_connect_disconnect(dut_unconnected):
     dut_unconnected.disconnect()
     assert dut_unconnected._socket is None
     # Second disconnect is a no-op
+
+
+def test_connect_failure_can_retry(dut_unconnected, socket_mock):
+    sock = socket_mock.return_value
+    socket_mock.side_effect = [OSError("connection failed"), sock]
+
+    with pytest.raises(OSError, match="connection failed"):
+        dut_unconnected.connect()
+    assert dut_unconnected._socket is None
+
+    dut_unconnected.connect()
+    assert dut_unconnected._socket is sock
+
+
+def test_socket_configuration_failure_can_retry(dut_unconnected, socket_mock):
+    sock = socket_mock.return_value
+    sock.setsockopt.side_effect = OSError("configuration failed")
+    retry_sock = mock.Mock()
+    socket_mock.side_effect = [sock, retry_sock]
+
+    with pytest.raises(OSError, match="configuration failed"):
+        dut_unconnected.connect()
+    assert dut_unconnected._socket is None
+    sock.close.assert_called_once()
+
+    dut_unconnected.connect()
+    assert dut_unconnected._socket is retry_sock
 
 
 def test_send_packet_unconnected(dut_unconnected):

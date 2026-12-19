@@ -10,7 +10,7 @@ MAKE_CHANGES=0
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 TARGET=${SCRIPT_DIR}/src
-TARGET_TESTS=${SCRIPT_DIR}/tests_unit
+TARGET_TESTS="${SCRIPT_DIR}/tests_unit ${SCRIPT_DIR}/tests_integration"
 
 show_usage() {
     echo "Check the code using isort, black, flake8 and mypy." 1>&2;
@@ -65,11 +65,11 @@ echo "======================================================"
 echo " Flake8"
 echo "======================================================"
 
-${PY} -m flake8 --max-line-length 88 --extend-ignore E203 ${TARGET}
+${PY} -m flake8 --max-line-length 88 --extend-ignore E203 ${TARGET} ${TARGET_TESTS}
 
 echo ""
 echo "======================================================"
 echo " Mypy"
 echo "======================================================"
 
-MYPYPATH=${TARGET} ${PY} -m mypy --strict "${TARGET}" "${TARGET_TESTS}"
+MYPYPATH=${TARGET} ${PY} -m mypy --strict ${TARGET} ${TARGET_TESTS}

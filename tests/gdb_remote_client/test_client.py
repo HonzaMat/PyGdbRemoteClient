@@ -48,7 +48,6 @@ def test_cmd_wrong_parameters(dut):
         dut.cmd("qSomething\x80")
 
 
-
 def test_cmd_empty_reply(dut):
     _mock_incoming_packet_data(dut, [b""])
     assert dut.cmd("vMustReplyEmpty") == ""

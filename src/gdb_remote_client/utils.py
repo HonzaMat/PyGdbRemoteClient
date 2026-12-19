@@ -85,7 +85,7 @@ def _expand_run_length_sequence(seq: bytes) -> bytes:
 
 def compute_checksum(packet_data: bytes) -> bytes:
     checksum_val = sum(b for b in packet_data) % 256
-    checksum_bytes = bytes("{:02x}".format(checksum_val), "ascii")
+    checksum_bytes = bytes(f"{checksum_val:02x}", "ascii")
     return checksum_bytes
 
 

@@ -29,6 +29,7 @@ def test_decode_packet_data_escape():
     assert decode_packet_data(b"}\x04") == b"$"
     assert decode_packet_data(b"}\x0a") == b"*"
     assert decode_packet_data(b"}]") == b"}"
+    assert decode_packet_data(b"}\x80") == b"\xa0"
 
     with pytest.raises(PacketFormatError) as e:
         decode_packet_data(b"abc}")

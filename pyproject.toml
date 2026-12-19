@@ -31,3 +31,6 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/HonzaMat/PyGdbRemoteClient"
 Issues = "https://github.com/HonzaMat/PyGdbRemoteClient/issues"
+
+[tool.setuptools.package-data]
+gdb_remote_client = ["py.typed"]

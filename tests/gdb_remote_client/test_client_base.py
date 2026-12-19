@@ -182,6 +182,16 @@ def test_recv_packet_timeout_reached(dut):
             dut.recv_packet()
 
 
+def test_recv_connection_closed_by_server(dut):
+    recv_data = [b"$a", b"bc", b""]
+    dut._socket.recv.side_effect = recv_data
+
+    with mock.patch("time.time") as time_mock:
+        time_mock.side_effect = [1000.0, 1000.1, 1000.2, 1000.3]
+        with pytest.raises(ProtocolError, match="closed by the remote server"):
+            dut.recv_packet()
+
+
 def test_recv_packet_garbage(dut):
     recv_data = [b"garbage$abc#26"]
     dut._socket.recv.side_effect = recv_data

@@ -16,13 +16,13 @@ from gdb_remote_client.utils import (
 )
 
 
-def test_decode_packet_data_plain():
+def test_decode_packet_data_plain() -> None:
     assert decode_packet_data(b"") == b""
     assert decode_packet_data(b"abc") == b"abc"
     assert decode_packet_data(b"def\x8f") == b"def\x8f"
 
 
-def test_decode_packet_data_escape():
+def test_decode_packet_data_escape() -> None:
     assert decode_packet_data(b"jkl}d") == b"jklD"
     assert decode_packet_data(b"abc}ddef") == b"abcDdef"
     assert decode_packet_data(b"}\x03") == b"#"
@@ -36,7 +36,7 @@ def test_decode_packet_data_escape():
     assert "Missing one more character after }" in str(e.value)
 
 
-def test_decode_packet_data_run_length():
+def test_decode_packet_data_run_length() -> None:
     assert decode_packet_data(b"a* ") == b"aaaa"
     assert decode_packet_data(b"EFGa*!HIJ") == b"EFGaaaaaHIJ"
 
@@ -61,20 +61,20 @@ def test_decode_packet_data_run_length():
     assert "repetiton byte must be in range 32 - 126" in str(e.value)
 
 
-def test_encode_packet_data():
+def test_encode_packet_data() -> None:
     assert encode_packet_data(b"") == b""
     assert encode_packet_data(b"abc") == b"abc"
     assert encode_packet_data(b"}$#*") == b"}]}\x04}\x03*"
 
 
-def test_compute_checksum():
+def test_compute_checksum() -> None:
     assert compute_checksum(b"") == b"00"
     assert compute_checksum(b" ") == b"20"
     assert compute_checksum(b"\x40\x40") == b"80"
     assert compute_checksum(b"abc") == b"26"
 
 
-def test_create_packet():
+def test_create_packet() -> None:
     assert create_packet(b"") == b"$#00"
     assert create_packet(b"abc") == b"$abc#26"
     assert create_packet(b"abc", custom_checksum=b"11") == b"$abc#11"
@@ -92,12 +92,12 @@ def test_create_packet():
     assert "expected two hex digits" in str(e.value)
 
 
-def test_split_packet():
+def test_split_packet() -> None:
     assert split_packet(b"#$00") == (b"#", b"", b"$", b"00")
     assert split_packet(b"#abc$26") == (b"#", b"abc", b"$", b"26")
 
 
-def test_validate_packet():
+def test_validate_packet() -> None:
     with pytest.raises(PacketFormatError) as e:
         validate_packet(b"$a#")
     assert "Too short" in str(e.value)
@@ -130,7 +130,7 @@ def test_validate_packet():
     validate_packet(b"$abc#26")
 
 
-def test_ascii_from_hex():
+def test_ascii_from_hex() -> None:
     assert ascii_from_hex("20616263") == " abc"
     with pytest.raises(ValueError) as e:
         ascii_from_hex("202")

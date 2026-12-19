@@ -4,7 +4,6 @@
 
 import socket
 import time
-from typing import Optional
 
 from . import utils
 from .errors import ProtocolError, RecvTimeoutError
@@ -25,7 +24,7 @@ class GdbRemoteClientBase:
             )
         self._host = host
         self._port = port
-        self._socket: Optional[socket.socket] = None
+        self._socket: socket.socket | None = None
         self._recv_timeout = self.DEFALUT_RECV_TIMEOUT
         self._recv_time_start: float = 0.0
         self._recv_buf = b""
@@ -70,7 +69,7 @@ class GdbRemoteClientBase:
     def send_packet(
         self,
         packet_data: bytes,
-        custom_checksum: Optional[bytes] = None,
+        custom_checksum: bytes | None = None,
         check_ack: bool = True,
     ) -> None:
         data = utils.create_packet(packet_data, custom_checksum)

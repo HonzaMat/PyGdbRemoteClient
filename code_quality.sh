@@ -72,4 +72,4 @@ echo "======================================================"
 echo " Mypy"
 echo "======================================================"
 
-MYPYPATH=${TARGET} ${PY} -m mypy --strict --package gdb_remote_client
+MYPYPATH=${TARGET} ${PY} -m mypy --strict "${TARGET}" "${TARGET_TESTS}"

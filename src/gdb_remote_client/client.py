@@ -52,11 +52,8 @@ class GdbRemoteClient:
         # FIXME: There should be an option to select different timeouts
         # for ACK and for repsonse.
 
-        # FIXME: The current code does not try to recover from the below (unlikely)
-        # protocol errors. They are simply reported as exceptions. No retransmission
-        # is attempted.
-        # - Receive of NACK
-        # - Receive of garbage bytes before a packet
+        # FIXME: Protocol errors are detected and cause a disconnect. Recovery
+        # and sending NACKs are not implemented.
 
         self._do_send_cmd(cmd_text)
         reply = self._client_base.recv_and_decode_packet_data()

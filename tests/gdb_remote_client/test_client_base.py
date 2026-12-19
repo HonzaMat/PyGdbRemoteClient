@@ -160,13 +160,44 @@ def test_check_ack(dut: GdbRemoteClientBase, socket_mock: mock.MagicMock) -> Non
     socket_mock.recv.return_value = b"+"
     dut.check_ack()
 
-    socket_mock.recv.return_value = b"-"
+
+@pytest.mark.parametrize("reply", [b"-", b"garbage"])
+def test_check_ack_error_disconnects(
+    dut: GdbRemoteClientBase, socket_mock: mock.MagicMock, reply: bytes
+) -> None:
+    socket_mock.recv.return_value = reply
+
     with pytest.raises(ProtocolError):
         dut.check_ack()
 
-    socket_mock.recv.return_value = b"garbage"
-    with pytest.raises(ProtocolError):
-        dut.check_ack()
+    assert dut._socket is None
+    assert dut._recv_buf == b""
+    socket_mock.shutdown.assert_called_once()
+    socket_mock.close.assert_called_once()
+
+
+def test_send_error_disconnects(
+    dut: GdbRemoteClientBase, socket_mock: mock.MagicMock
+) -> None:
+    socket_mock.sendall.side_effect = ConnectionResetError("send failed")
+
+    with pytest.raises(ConnectionResetError, match="send failed"):
+        dut.send_packet(b"abc")
+
+    assert dut._socket is None
+    socket_mock.close.assert_called_once()
+
+
+def test_receive_error_disconnects(
+    dut: GdbRemoteClientBase, socket_mock: mock.MagicMock
+) -> None:
+    socket_mock.recv.side_effect = ConnectionResetError("receive failed")
+
+    with pytest.raises(ConnectionResetError, match="receive failed"):
+        dut.recv_packet()
+
+    assert dut._socket is None
+    socket_mock.close.assert_called_once()
 
 
 def test_send_ack(dut: GdbRemoteClientBase, socket_mock: mock.MagicMock) -> None:

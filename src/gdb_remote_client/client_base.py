@@ -6,7 +6,7 @@ import socket
 import time
 
 from . import utils
-from .errors import ProtocolError, RecvTimeoutError
+from .errors import PacketFormatError, ProtocolError, RecvTimeoutError
 
 
 class GdbRemoteClientBase:
@@ -57,11 +57,11 @@ class GdbRemoteClientBase:
         if self._socket is not None:
             try:
                 self._socket.shutdown(socket.SHUT_RDWR)
-            except socket.error:
+            except OSError:
                 pass
             try:
                 self._socket.close()
-            except socket.error:
+            except OSError:
                 pass
         self._recv_buf = b""
         self._socket = None
@@ -81,7 +81,11 @@ class GdbRemoteClientBase:
         assert len(data) > 0
         if self._socket is None:
             raise RuntimeError("Can't send data, not connected")
-        self._socket.sendall(data)
+        try:
+            self._socket.sendall(data)
+        except OSError:
+            self.disconnect()
+            raise
 
     def _recv_bytes(self, requested: int) -> bytes:
         assert requested > 0
@@ -96,18 +100,27 @@ class GdbRemoteClientBase:
             )
             # Determine how much time is left to complete the receive operation
             time_left = self._get_recv_time_left()
+
             if time_left > 0:
-                self._socket.settimeout(time_left)
                 try:
+                    self._socket.settimeout(time_left)
                     received_bytes = self._socket.recv(self.RECV_BLOCK_SIZE)
-                    if received_bytes == b"":
-                        raise ProtocolError("Connection closed by the remote server")
-                    self._recv_buf += received_bytes
                 except TimeoutError as e:
                     # Timeout exhausted while blocked on recv()
+                    self.disconnect()
                     raise RecvTimeoutError(timeout_msg) from e
+                except OSError:
+                    self.disconnect()
+                    raise
+
+                if received_bytes == b"":
+                    self.disconnect()
+                    raise ProtocolError("Connection closed by the remote server")
+
+                self._recv_buf += received_bytes
             else:
                 # Timeout exhausted before we even attempted the next recv()
+                self.disconnect()
                 raise RecvTimeoutError(timeout_msg)
 
         result = self._recv_buf[0:requested]
@@ -117,9 +130,6 @@ class GdbRemoteClientBase:
     def _recv_byte(self) -> bytes:
         return self._recv_bytes(1)
 
-    def _unrecv_bytes(self, b: bytes) -> None:
-        self._recv_buf = b + self._recv_buf
-
     def _start_recv_timeout(self) -> None:
         self._recv_time_start = time.time()
 
@@ -127,7 +137,7 @@ class GdbRemoteClientBase:
         assert self._recv_time_start > 0.0
         time_elapsed = time.time() - self._recv_time_start
         time_left = self._recv_timeout - time_elapsed
-        if time_left < 0:
+        if time_left <= 0:
             return 0.0
         elif 0 < time_left < 1.0:
             # Safety: round up to 1 sec
@@ -146,9 +156,10 @@ class GdbRemoteClientBase:
             # All OK
             return
         elif is_nack:
+            self.disconnect()
             raise ProtocolError("Received negative acknowledgement (NACK)")
         else:
-            self._unrecv_bytes(c)
+            self.disconnect()
             raise ProtocolError(
                 "Received unexpected character, neither ACK or NACK: " + repr(c)
             )
@@ -164,25 +175,26 @@ class GdbRemoteClientBase:
 
     def recv_packet(self, validate_and_ack: bool = True) -> bytes:
         self._start_recv_timeout()
-        # FIXME: Partially-received packet is not put back to the received buffer
-        # if a timeout occurs or too large packet is encountered.
-        # For clean recovery from such errors, disconnect and reconnect must
-        # be performed.
 
         packet = b""
         b = self._recv_byte()
+
         if b != b"$":
+            self.disconnect()
             raise ProtocolError(
                 "Unexpected character at the start of packet. Expected '$', found "
                 + repr(b)
             )
+
         packet += b
+
         while True:
             b = self._recv_byte()
             packet += b
 
             if len(packet) > self.MAX_RECV_PACKET:
                 # Safety limit reached
+                self.disconnect()
                 raise ProtocolError(
                     "Excessive packet received - larger than {} bytes".format(
                         self.MAX_RECV_PACKET
@@ -197,7 +209,12 @@ class GdbRemoteClientBase:
         packet += self._recv_bytes(2)
 
         if validate_and_ack:
-            utils.validate_packet(packet)
+            try:
+                utils.validate_packet(packet)
+            except PacketFormatError:
+                self.disconnect()
+                raise
+
             if not self._no_ack_mode:
                 self.send_ack()
 
@@ -206,4 +223,9 @@ class GdbRemoteClientBase:
     def recv_and_decode_packet_data(self) -> bytes:
         packet = self.recv_packet()
         _, packet_data, _, _ = utils.split_packet(packet)
-        return utils.decode_packet_data(packet_data)
+
+        try:
+            return utils.decode_packet_data(packet_data)
+        except PacketFormatError:
+            self.disconnect()
+            raise

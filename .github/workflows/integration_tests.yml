@@ -31,6 +31,6 @@ jobs:
       - name: Install tox
         run: |
           python3 -m pip install --user tox
-      - name: Run integration testing (using tox)
+      - name: Run integration testing (on multiple python versions, using tox)
         run: |
-          python3 -m tox -e integration --skip-missing-interpreters=false
+          python3 -m tox -f integration --skip-missing-interpreters=false

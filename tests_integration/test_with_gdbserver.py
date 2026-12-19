@@ -8,6 +8,7 @@ import queue
 import re
 import signal
 import subprocess
+import sys
 import threading
 import time
 from contextlib import suppress
@@ -57,6 +58,9 @@ def send_command_no_reply(client: GdbRemoteClient, cmd: str) -> None:
 
 
 def main() -> None:
+    print(f"Python executable: {sys.executable}", flush=True)
+    print(f"Python version: {sys.version}", flush=True)
+
     parser = argparse.ArgumentParser(description="Test the client against gdbserver")
     parser.add_argument(
         "--gdbserver", type=Path, required=True, help="Path to gdbserver"

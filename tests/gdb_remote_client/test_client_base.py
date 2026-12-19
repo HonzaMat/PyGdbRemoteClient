@@ -28,19 +28,19 @@ def dut():
 
 
 def _assert_ack_sent(dut):
-    dut._socket.send.assert_called_once_with(b"+")
+    dut._socket.sendall.assert_called_once_with(b"+")
 
 
 def _assert_nack_sent(dut):
-    dut._socket.send.assert_called_once_with(b"-")
+    dut._socket.sendall.assert_called_once_with(b"-")
 
 
 def _assert_ctrl_c_sent(dut):
-    dut._socket.send.assert_called_once_with(b"\x03")
+    dut._socket.sendall.assert_called_once_with(b"\x03")
 
 
 def _assert_nothing_sent(dut):
-    dut._socket.send.assert_not_called()
+    dut._socket.sendall.assert_not_called()
 
 
 def test_connect_disconnect(dut_unconnected):
@@ -79,14 +79,14 @@ def test_recv_packet_unconnected(dut_unconnected):
 def test_send_packet(dut):
     with mock.patch.object(dut, "check_ack"):
         dut.send_packet(b"abc")
-        dut._socket.send.assert_called_once_with(b"$abc#26")
+        dut._socket.sendall.assert_called_once_with(b"$abc#26")
         dut.check_ack.assert_called_once()
 
 
 def test_send_packet_custom_checksum(dut):
     with mock.patch.object(dut, "check_ack"):
         dut.send_packet(b"abc", custom_checksum=b"12")
-        dut._socket.send.assert_called_once_with(b"$abc#12")
+        dut._socket.sendall.assert_called_once_with(b"$abc#12")
         dut.check_ack.assert_called_once()
 
 
@@ -94,14 +94,14 @@ def test_send_packet_no_ack_mode(dut):
     with mock.patch.object(dut, "check_ack"):
         dut.set_no_ack_mode(True)
         dut.send_packet(b"abc")
-        dut._socket.send.assert_called_once_with(b"$abc#26")
+        dut._socket.sendall.assert_called_once_with(b"$abc#26")
         dut.check_ack.assert_not_called()
 
 
 def test_send_packet_explicit_no_ack(dut):
     with mock.patch.object(dut, "check_ack"):
         dut.send_packet(b"abc", check_ack=False)
-        dut._socket.send.assert_called_once_with(b"$abc#26")
+        dut._socket.sendall.assert_called_once_with(b"$abc#26")
         dut.check_ack.assert_not_called()
 
 

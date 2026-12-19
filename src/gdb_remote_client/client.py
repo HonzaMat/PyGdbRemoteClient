@@ -50,14 +50,14 @@ class GdbRemoteClient:
             )
 
     def cmd_bin_reply(self, cmd_text: Union[str, bytes]) -> bytes:
-        # FIXME: There should be possibility of different timeouts
+        # FIXME: There should be an option to select different timeouts
         # for ACK and for repsonse.
 
-        # FIXME: The code below does not try to recover from the below (unlikely)
+        # FIXME: The current code does not try to recover from the below (unlikely)
         # protocol errors. They are simply reported as exceptions. No retransmission
         # is attempted.
         # - Receive of NACK
-        # - Receive of garbage bytes before packet
+        # - Receive of garbage bytes before a packet
 
         self._do_send_cmd(cmd_text)
         reply = self._client_base.recv_and_decode_packet_data()

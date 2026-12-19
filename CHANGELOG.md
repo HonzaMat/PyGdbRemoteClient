@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 
 ## Unreleased changes
 
-- (None at the moment.)
+- Fix: Ensure all bytes are always transmitted. Use sendall() instead of send(). ([#10](https://github.com/HonzaMat/PyGdbRemoteClient/pull/10))
 
 ## Version 0.1.0 (January 2, 2024)
 

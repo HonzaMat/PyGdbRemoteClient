@@ -78,7 +78,7 @@ class GdbRemoteClientBase:
         assert len(data) > 0
         if self._socket is None:
             raise RuntimeError("Can't send data, not connected")
-        self._socket.send(data)
+        self._socket.sendall(data)
 
     def _recv_bytes(self, requested: int) -> bytes:
         assert requested > 0

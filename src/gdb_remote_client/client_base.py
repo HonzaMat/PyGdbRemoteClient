@@ -42,9 +42,13 @@ class GdbRemoteClientBase:
         if self._socket is not None:
             raise RuntimeError("Already connected")
 
-        self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._socket.connect((self._host, self._port))
-        self._socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        sock = socket.create_connection((self._host, self._port))
+        try:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError:
+            sock.close()
+            raise
+        self._socket = sock
         self._recv_buf = b""
 
         # Each connection starts with ACKs enabled

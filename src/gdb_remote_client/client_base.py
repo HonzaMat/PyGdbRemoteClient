@@ -96,7 +96,7 @@ class GdbRemoteClientBase:
         while len(self._recv_buf) < requested:
             timeout_msg = (
                 "Timeout elapsed. Did not manage to receive required data "
-                "within {} sec".format(self._recv_timeout)
+                f"within {self._recv_timeout} sec"
             )
             # Determine how much time is left to complete the receive operation
             time_left = self._get_recv_time_left()
@@ -196,9 +196,8 @@ class GdbRemoteClientBase:
                 # Safety limit reached
                 self.disconnect()
                 raise ProtocolError(
-                    "Excessive packet received - larger than {} bytes".format(
-                        self.MAX_RECV_PACKET
-                    )
+                    "Excessive packet received - "
+                    f"larger than {self.MAX_RECV_PACKET} bytes"
                 )
 
             if b == b"#":

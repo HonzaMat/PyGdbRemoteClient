@@ -96,8 +96,11 @@ class GdbRemoteClientBase:
             if time_left > 0:
                 self._socket.settimeout(time_left)
                 try:
-                    self._recv_buf += self._socket.recv(self.RECV_BLOCK_SIZE)
-                except socket.timeout as e:
+                    received_bytes = self._socket.recv(self.RECV_BLOCK_SIZE)
+                    if received_bytes == b"":
+                        raise ProtocolError("Connection closed by the remote server")
+                    self._recv_buf += received_bytes
+                except TimeoutError as e:
                     # Timeout exhausted while blocked on recv()
                     raise RecvTimeoutError(timeout_msg) from e
             else:

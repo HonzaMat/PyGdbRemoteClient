@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: MIT
 
-from typing import List
 from unittest import mock
 
 import pytest
@@ -28,7 +27,7 @@ def _assert_no_recv_attempted(dut: GdbRemoteClient):
     dut._client_base.recv_and_decode_packet_data.assert_not_called()
 
 
-def _mock_incoming_packet_data(dut: GdbRemoteClient, pkt_data: List[bytes]):
+def _mock_incoming_packet_data(dut: GdbRemoteClient, pkt_data: list[bytes]):
     dut._client_base.recv_and_decode_packet_data.side_effect = pkt_data
 
 

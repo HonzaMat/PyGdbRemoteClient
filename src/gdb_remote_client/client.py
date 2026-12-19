@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: MIT
 
-from typing import Tuple, Union
-
 from . import utils
 from .client_base import GdbRemoteClientBase
 
@@ -24,7 +22,7 @@ class GdbRemoteClient:
     def set_no_ack_mode(self, no_ack_mode: bool) -> None:
         self._client_base.set_no_ack_mode(no_ack_mode)
 
-    def _do_send_cmd(self, cmd_text: Union[str, bytes]) -> None:
+    def _do_send_cmd(self, cmd_text: str | bytes) -> None:
         if isinstance(cmd_text, bytes):
             cmd_bytes = cmd_text
         elif isinstance(cmd_text, str):
@@ -40,7 +38,7 @@ class GdbRemoteClient:
 
         self._client_base.send_packet(cmd_bytes)
 
-    def cmd(self, cmd_text: Union[str, bytes]) -> str:
+    def cmd(self, cmd_text: str | bytes) -> str:
         reply = self.cmd_bin_reply(cmd_text)
         try:
             return reply.decode("ascii")
@@ -50,7 +48,7 @@ class GdbRemoteClient:
                 "characters were received."
             )
 
-    def cmd_bin_reply(self, cmd_text: Union[str, bytes]) -> bytes:
+    def cmd_bin_reply(self, cmd_text: str | bytes) -> bytes:
         # FIXME: There should be an option to select different timeouts
         # for ACK and for repsonse.
 
@@ -64,13 +62,13 @@ class GdbRemoteClient:
         reply = self._client_base.recv_and_decode_packet_data()
         return reply
 
-    def cmd_no_reply(self, cmd_text: Union[str, bytes]) -> None:
+    def cmd_no_reply(self, cmd_text: str | bytes) -> None:
         self._do_send_cmd(cmd_text)
 
     def ctrl_c(self) -> None:
         self._client_base.send_ctrl_c()
 
-    def get_stop_reply(self) -> Tuple[str, str]:
+    def get_stop_reply(self) -> tuple[str, str]:
         console_text = ""
         while True:
             reply = self._client_base.recv_and_decode_packet_data()

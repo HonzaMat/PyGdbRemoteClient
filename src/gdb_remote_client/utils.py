@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: MIT
 
 import string
-from typing import Optional, Tuple
 
 from .errors import PacketFormatError
 
@@ -101,7 +100,7 @@ def _check_checksum_syntax(checksum: bytes) -> bool:
     return all(is_hex_char(c) for c in checksum)
 
 
-def create_packet(packet_data: bytes, custom_checksum: Optional[bytes] = None) -> bytes:
+def create_packet(packet_data: bytes, custom_checksum: bytes | None = None) -> bytes:
     if custom_checksum is not None:
         if not _check_checksum_syntax(custom_checksum):
             raise ValueError("Invalid checksum, expected two hex digits")
@@ -116,7 +115,7 @@ def create_packet(packet_data: bytes, custom_checksum: Optional[bytes] = None) -
     return result
 
 
-def split_packet(packet: bytes) -> Tuple[bytes, bytes, bytes, bytes]:
+def split_packet(packet: bytes) -> tuple[bytes, bytes, bytes, bytes]:
     first_char = packet[0:1]
     packet_data = packet[1:-3]
     hash_char = packet[-3:-2]

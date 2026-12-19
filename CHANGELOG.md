@@ -12,6 +12,7 @@ SPDX-License-Identifier: MIT
 - Drop support for Python 3.9 and older ([#11](https://github.com/HonzaMat/PyGdbRemoteClient/pull/11))
 - Fix: Detect properly if the server closes the connection ([#12](https://github.com/HonzaMat/PyGdbRemoteClient/pull/12))
 - Fix: When connect() fails, do not prevent subsequent calls to connect(). Improvement: Use socket.create_connection() which will transparently allow for both IPv4 and IPv6, whichever is available. ([#13](https://github.com/HonzaMat/PyGdbRemoteClient/pull/13))
+- Fix: Update function _escape_byte() to properly escape bytes over 127. Don't throw UnicodeEncodeError(). ([#14](https://github.com/HonzaMat/PyGdbRemoteClient/pull/14))
 
 ## Version 0.1.0 (January 2, 2024)
 

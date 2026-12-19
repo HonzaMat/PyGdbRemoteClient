@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 - Fix: Update function _escape_byte() to properly escape bytes over 127. Don't throw UnicodeEncodeError(). ([#14](https://github.com/HonzaMat/PyGdbRemoteClient/pull/14))
 - Fix: Proper argument checking in client.cmd(). ([#15](https://github.com/HonzaMat/PyGdbRemoteClient/pull/15))
 - Improvement: Modernize type annotations and advertise them with py.typed. Add mypy checks for unit tests. Add type anotations to unit tests, where missing. ([#16](https://github.com/HonzaMat/PyGdbRemoteClient/pull/16))
-- Fix: Disconnect on protocol errors, receive timeouts, and socket I/O errors. Handle timeouts at the exact deadline.
+- Fix: Disconnect when an error occurs from which the client is not able to recover, or when the recovery for that particular error case is not implemented (protocol errors, socket I/O errors etc.). ([#17](https://github.com/HonzaMat/PyGdbRemoteClient/pull/16))
 
 ## Version 0.1.0 (January 2, 2024)
 

@@ -2,6 +2,8 @@
 
 # SPDX-License-Identifier: MIT
 
+-r requirements_tests_unit.txt
+
 ast_serialize==0.13.1
 black==26.12.0
 click==8.5.1
@@ -14,7 +16,6 @@ mypy_extensions==1.2.0
 packaging==26.4
 pathspec==1.1.1
 platformdirs==4.16.0
-pytest==9.2.0
 pycodestyle==2.15.0
 pyflakes==4.1.0
 pytokens==0.4.1

@@ -39,5 +39,5 @@ jobs:
       - name: Run unit testing (on a single python version)
         run: |
           python3 --version
-          python3 -m pip install pytest
+          python3 -m pip install -r requirements_tests_unit.txt
           bash run_unit_tests.sh

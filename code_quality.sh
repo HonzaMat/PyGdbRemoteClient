@@ -10,15 +10,15 @@ MAKE_CHANGES=0
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 TARGET=${SCRIPT_DIR}/src
-TARGET_TESTS=${SCRIPT_DIR}/tests
+TARGET_TESTS=${SCRIPT_DIR}/tests_unit
 
-show_usage() { 
-    echo "Check the code using isort, black, flake8 and mypy." 1>&2; 
-    echo "Usage: $0 [-e] [-p interpreter]" 1>&2; 
-    echo "  -e            : Reformat the code automatically." 1>&2; 
-    echo "                  [default: check only]" 1>&2; 
-    echo "  -p interpeter : Specify python interpreter to use." 1>&2;     
-    echo "                  [default: python3]" 1>&2;     
+show_usage() {
+    echo "Check the code using isort, black, flake8 and mypy." 1>&2;
+    echo "Usage: $0 [-e] [-p interpreter]" 1>&2;
+    echo "  -e            : Reformat the code automatically." 1>&2;
+    echo "                  [default: check only]" 1>&2;
+    echo "  -p interpeter : Specify python interpreter to use." 1>&2;
+    echo "                  [default: python3]" 1>&2;
     exit 1
 }
 
@@ -29,7 +29,7 @@ while getopts "p:eh" opt; do
             ;;
         p)
             PY=${OPTARG}
-            ;;            
+            ;;
         *)
             show_usage
             ;;

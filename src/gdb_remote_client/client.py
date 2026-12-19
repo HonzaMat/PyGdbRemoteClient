@@ -30,13 +30,13 @@ class GdbRemoteClient:
         elif isinstance(cmd_text, str):
             try:
                 cmd_bytes = cmd_text.encode("ascii")
-            except UnicodeDecodeError as e:
+            except UnicodeEncodeError as e:
                 raise ValueError(
-                    "Provided string contains non-ascii characters. "
+                    "The provided string contains non-ASCII characters. "
                     "Binary commands should be provided as 'bytes', not 'str'."
                 ) from e
         else:
-            raise TypeError("Expected command text to be an ASCII string or bytes")
+            raise TypeError("Expected the command to be an ASCII string or bytes")
 
         self._client_base.send_packet(cmd_bytes)
 
@@ -46,7 +46,8 @@ class GdbRemoteClient:
             return reply.decode("ascii")
         except UnicodeDecodeError:
             raise RuntimeError(
-                "Expected ASCII-only response but received binary characters"
+                "Expected to receive ASCII-only response but binary "
+                "characters were received."
             )
 
     def cmd_bin_reply(self, cmd_text: Union[str, bytes]) -> bytes:

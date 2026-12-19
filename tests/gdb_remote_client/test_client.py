@@ -38,6 +38,17 @@ def test_cmd(dut):
     _assert_packet_sent(dut, b"qSomething")
 
 
+def test_cmd_wrong_parameters(dut):
+    with pytest.raises(
+        TypeError, match="Expected the command to be an ASCII string or bytes"
+    ):
+        dut.cmd(123)
+
+    with pytest.raises(ValueError, match="string contains non-ASCII characters"):
+        dut.cmd("qSomething\x80")
+
+
+
 def test_cmd_empty_reply(dut):
     _mock_incoming_packet_data(dut, [b""])
     assert dut.cmd("vMustReplyEmpty") == ""
@@ -54,7 +65,7 @@ def test_cmd_bin_output_unexpected(dut):
     _mock_incoming_packet_data(dut, [b"binaryOut\xe0\xf0"])
     with pytest.raises(RuntimeError) as e:
         dut.cmd(b"qSomething")
-    assert "Expected ASCII-only response" in str(e.value)
+    assert "Expected to receive ASCII-only response" in str(e.value)
     _assert_packet_sent(dut, b"qSomething")
 
 

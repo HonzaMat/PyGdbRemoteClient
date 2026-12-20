@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Changelog for PyGdbRemoteClient
 
-## Unreleased changes
+## Versioin 0.2.0 (December 20, 2026)
 
 - Fix: Ensure all bytes are always transmitted. Use sendall() instead of send(). ([#10](https://github.com/HonzaMat/PyGdbRemoteClient/pull/10))
 - Drop support for Python 3.9 and older ([#11](https://github.com/HonzaMat/PyGdbRemoteClient/pull/11))

@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PyGdbRemoteClient"
-version = "0.2.0-dev"
+version = "0.2.0"
 authors = [
   { name="Jan Matyas", email="info@janmatyas.net" },
 ]
